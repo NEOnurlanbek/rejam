@@ -1,27 +1,30 @@
-console.log("Loyhani boshlanishi");
-const express = require("express");
-const app = express();
 const http = require("http");
+const mongodb = require("mongodb");
 
-// 1 kirish kodlari 
-app.use(express.static("public"));
-app.use(express.json());
-app.use(express.urlencoded({extended:true}))
-// 2 sessionga bogliqlar 
-// 3 views code
-app.set("views", "views");
-app.set("view engine", "ejs");
-// 4 routing code
-app.post("/create-item", (req, res) => {
-    console.log(req.body);
-    res.json({test: "succes"});
-})
-app.get("/", function (req, res) {
-    res.render('rejam');
-});
+let db;
+const connectionString =
+  "mongodb+srv://NEO:Ruqo77HUuqKvySrz@neo.decd3sr.mongodb.net/Rejam";
 
-const server = http.createServer(app);
-let PORT = 9000;
-server.listen(PORT, function() {
-    console.log(`The server is running succersfully on port: ${PORT}, http://localhost:${PORT}`);
-});
+mongodb.connect(
+  connectionString,
+  {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  },
+  (err, client) => {
+    if (err) {
+      console.log("Erorr connection MongoDB");
+    } else {
+      console.log("succesfuly connection MongoDB");
+      module.exports = client;
+      const app = require("./app");
+      const server = http.createServer(app);
+      let PORT = 9000;
+      server.listen(PORT, function () {
+        console.log(
+          `The server is running succersfully on port: ${PORT}, http://localhost:${PORT}`
+        );
+      });
+    }
+  }
+);
