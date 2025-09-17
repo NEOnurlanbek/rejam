@@ -15,18 +15,14 @@ app.set("view engine", "ejs");
 // 4 routing code
 app.post("/create-item", (req, res) => {
   console.log("user create-itemga keldi");
-  const new_reja = req.body.reja;
-  db.collection("plans").insertOne({ rejam: new_reja }, (err, data) => {
-    if (err) {
-      console.log("Error", err);
-      res.end("qanaqadir hatolik yuz berdi ");
-    } else {
-      res.end("databasega yuklandi");
-    }
+  const new_rejam = req.body.rejam;
+  db.collection("plans").insertOne({ rejam: new_rejam }, (err, data) => {
+    if (err) return res.status(500).json({ error: "DB error" });
+    res.json({ _id: data.insertedId, rejam: new_rejam });
   });
 });
 app.get("/", function (req, res) {
-    console.log("user / ga keldi ");
+  console.log("user / ga keldi ");
   db.collection("plans")
     .find()
     .toArray((err, data) => {
@@ -34,7 +30,7 @@ app.get("/", function (req, res) {
         console.log(err);
         res.end("somting vent vrong");
       } else {
-        res.render("rejam",{items: data});
+        res.render("rejam", { items: data });
       }
     });
 });
